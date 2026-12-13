@@ -53,7 +53,7 @@ lake exe cache get
 
 ### Palomar Comparator check
 
-Requires `bwrap` (bubblewrap) and no pre-existing `.lake` directory (run from a clean checkout):
+Requires `bwrap` (bubblewrap); can be run from a clean checkout or an existing workspace:
 
 ```bash
 python3 scripts/check-lean-sources.py
@@ -79,8 +79,8 @@ python3 scripts/check-lean-sources.py
 
 ## AI-Assisted Provenance & Black-Box Workflow
 
-- **Mathematical Lineage & Scope Fidelity:** Both supercongruences and their WZ proof method were given by Jesús Guillera and Wadim Zudilin (2012; `arXiv:1004.4337`). Eq. (10) ($\bmod\, p^3$, all odd primes $p > 2$) matches Eq. (10) of `arXiv:1004.4337` verbatim (proved via finite WZ telescoping + Staver's identity for $p > 3$ and explicit ring reduction for $p = 3$). Eq. (11) ($\bmod\, p^5$, all primes $p > 3$) likewise matches Eq. (11) of `arXiv:1004.4337` verbatim, avoiding $p$-adic $\Gamma_p$ machinery by adapting Mattarei–Tauraso's finite dilogarithm equations inside `Polynomial (ZMod p)` and the quadratic quotient ring $(\mathbb{Z}/p\mathbb{Z})[\alpha]/(\alpha^2 - \alpha - 1)$ (`FiniteDilog.lean`).
-- **AI-Assisted Disclosure:** Constructed using **Google Antigravity Orchestrator with Gemini 4 Neon**, with Python/SymPy used solely as an untrusted cross-check of polynomial and binomial identities prior to Lean kernel compilation, and **GitHub Copilot** additionally used for an independent pre-submission review of repository structure, statement fidelity, and Palomar metadata. The human author is not a specialist in $p$-adic supercongruences, Wilf–Zeilberger certificates, or combinatorial binomial identities and follows a kernel-checked black-box approach—inspecting the Challenge statements, the axiom audit, and automated build/comparator gates—while the internal Lean proofs and technical exposition in the accompanying paper were drafted by AI from the verified Lean artifact.
+- **Mathematical Lineage & Scope Fidelity:** Both target supercongruences and their WZ proof method were given by Jesús Guillera and Wadim Zudilin (2012; *'Divergent' Ramanujan supercongruences*, `arXiv:1004.4337`). Eq. (10) ($\bmod\, p^3$, all odd primes $p > 2$) matches Eq. (10) of `arXiv:1004.4337` verbatim (proved via finite WZ telescoping + Staver's identity for $p > 3$ and explicit ring reduction for $p = 3$). Eq. (11) ($\bmod\, p^5$, all primes $p > 3$) likewise matches Eq. (11) of `arXiv:1004.4337` verbatim. Two background references support the modular remainder steps used to avoid $p$-adic $\Gamma_p$ machinery: Sandro Mattarei and Roberto Tauraso (2013; *Congruences for central binomial sums and finite polylogarithms*, *J. Number Theory* 133, 131–157, `arXiv:1012.1308`) for the finite dilogarithm method in `(ZMod p)[X]` and $(\mathbb{Z}/p\mathbb{Z})[\alpha]/(\alpha^2 - \alpha - 1)$ (`FiniteDilog.lean`), and Tor B. Staver (1947; *Om summasjon av potenser av binomialkoeffisientene*, *Norsk Mat. Tidsskr.* 29, 97–103) for Staver's binomial identity (`staver_identity`).
+- **AI-Assisted Disclosure:** Constructed using **Google Antigravity Orchestrator with Gemini 4 Neon Medium** (subscription-based usage), with Python/SymPy used solely as an untrusted cross-check of polynomial and binomial identities prior to Lean kernel compilation, and **GitHub Copilot Fusion (free tier)** additionally used for an independent pre-submission review of repository structure, statement fidelity, and Palomar metadata. The human author is not a specialist in $p$-adic supercongruences, Wilf–Zeilberger certificates, or combinatorial binomial identities and follows a kernel-checked black-box approach—inspecting the Challenge statements, the axiom audit, and automated build/comparator gates—while the internal Lean proofs and technical exposition in the accompanying paper were drafted by AI from the verified Lean artifact.
 - **Paper:** [`paper/GuilleraSupercong.pdf`](./paper/GuilleraSupercong.pdf)
 
 ## License
