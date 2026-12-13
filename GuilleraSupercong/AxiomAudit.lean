@@ -10,4 +10,5 @@ Guillera–Zudilin supercongruences formalization.
 -/
 
 #print axioms GuilleraSupercong.GuilleraSupercongUnconditional.guillera_zudilin_supercongruence_10
-#print axioms GuilleraSupercong.GuilleraSupercongUnconditional.guillera_zudilin_supercongruence_11_mod_p4
+#print axioms GuilleraSupercong.GuilleraSupercongUnconditional.guillera_zudilin_supercongruence_11
+#print axioms GuilleraSupercong.FiniteDilog.five_mul_sum_alt_centralBinom_div_sq_eq_zero

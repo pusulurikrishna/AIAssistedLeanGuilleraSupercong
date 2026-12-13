@@ -1,3 +1,4 @@
 module
 
+public import GuilleraSupercong.FiniteDilog
 public import GuilleraSupercong.GuilleraSupercongUnconditional

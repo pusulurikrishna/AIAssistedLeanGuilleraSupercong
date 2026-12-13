@@ -1,5 +1,6 @@
 module
 
+public import GuilleraSupercong.FiniteDilog
 public import Mathlib.Data.Nat.Choose.Central
 public import Mathlib.Data.Nat.Choose.Dvd
 public import Mathlib.Data.ZMod.Basic
@@ -14,11 +15,11 @@ This file contains **zero-hypothesis**, self-contained formal proofs in Lean 4 o
 Wilf–Zeilberger supercongruences proved by Jesús Guillera and Wadim Zudilin (*Proc. Amer.
 Math. Soc.* 140 (2012), Eqs. (10) and (11), `arXiv:1004.4337`):
 
-1. `guillera_zudilin_supercongruence_10` (for all primes `p > 3`):
+1. `guillera_zudilin_supercongruence_10` (for all odd primes `p ≠ 2`):
    $$\sum_{n=0}^{(p-1)/2} \binom{2n}{n}^3 \frac{3n+1}{2^{4n}} \equiv p \pmod{p^3}.$$
 
-2. `guillera_zudilin_supercongruence_11_mod_p4` (for all odd primes `p`):
-   $$\sum_{n=0}^{(p-1)/2} (-1)^n \binom{2n}{n}^5 \frac{10n^2+6n+1}{2^{8n}} \equiv p^2 \pmod{p^4}.$$
+2. `guillera_zudilin_supercongruence_11` (for all primes `p > 3`):
+   $$\sum_{n=0}^{(p-1)/2} (-1)^n \binom{2n}{n}^5 \frac{10n^2+6n+1}{2^{8n}} \equiv p^2 \pmod{p^5}.$$
 
 Only the final theorem statements need to be audited if treating the internal proof bodies
 as a kernel-checked black box.
@@ -27,15 +28,20 @@ as a kernel-checked black box.
 1. **Modular Pochhammer & unit infrastructure** in `ZMod (p ^ r)`: for any odd prime `p`,
    `2` and `n!` (`n < p`) are units, giving the finite identity
    `zPoch (2⁻¹) n * (n!)⁻¹ = C(2n, n) * (2^(2n))⁻¹`.
-2. **Finite WZ telescoping** (`F10, G10` in `ZMod (p ^ 3)` and `F11, G11` in `ZMod (p ^ 4)`):
+2. **Finite WZ telescoping** (`F10, G10` in `ZMod (p ^ 3)` and `F11, G11` in `ZMod (p ^ 5)`):
    summing the exact rational-polynomial WZ relations over `0 ≤ n ≤ (p - 1) / 2` and
    `1 ≤ k ≤ (p - 1) / 2` makes the boundary terms `G((p + 1) / 2, k)` vanish identically
    because they carry factors `p^3` (in Eq. (10)) and `p^5` (in Eq. (11)).
-3. **Direct congruence mod `p^4` for Eq. (11)**: at `k = (p - 1) / 2`, every `n ≥ 1` term
-   contains `(p * 2⁻¹)^4 = 0` in `ZMod (p ^ 4)`, leaving only `n = 0` (`p^2`).
+3. **Finite dilogarithm identity & congruence mod `p^5` for Eq. (11)**: at `k = (p - 1) / 2`,
+   the `n = 0` term gives `p^2`, while the `n ≥ 1` terms carry `p^4` multiplied by
+   `5 * ∑_{n=1}^{(p-1)/2} (-1)^n C(2n, n) / n^2` modulo `p`. The companion module
+   `GuilleraSupercong.FiniteDilog` proves that this sum vanishes modulo `p` for every `p > 3`
+   via Mattarei–Tauraso's polynomial dilogarithm equations in `(ZMod p)[X]` and the quadratic
+   ring `(ZMod p)[α] / (α^2 - α - 1)`, lifting the full identity to `ZMod (p ^ 5)`.
 4. **Staver's identity & congruence mod `p^3` for Eq. (10)**: at `k = (p - 1) / 2`, the
-   remaining `p^2`-coefficient reduces to `∑_{n=1}^{(p-1)/2} C(2n, n) / n` modulo `p`.
-   An elementary linear-certificate telescoping proof establishes Staver's rational identity
+   remaining `p^2`-coefficient reduces to `∑_{n=1}^{(p-1)/2} C(2n, n) / n` modulo `p` for `p > 3`
+   (and `p = 3` is checked directly). An elementary linear-certificate telescoping proof establishes
+   Staver's rational identity
    `∑_{n=1}^N C(2n, n) / n = ((N + 1) / 3) * C(2N + 1, N) * ∑_{n=1}^N 1 / (n^2 * C(N, n)^2)`,
    which vanishes mod `p` at `N = (p - 1) / 2` since `p ∣ C(p, (p - 1) / 2)`.
 -/
@@ -73,6 +79,21 @@ theorem zPoch_sub_one_succ {R : Type*} [CommRing R] (a : R) (m : ℕ) :
   have heq : (a - 1) + 1 = a := by ring
   rw [heq] at h
   rw [zPoch_succ, ← h]
+
+private theorem p_dvd_zPoch_add_one_sub_fac {R : Type*} [CommRing R] (c : R) (m : ℕ) :
+    c ∣ zPoch (c + 1) m - (m.factorial : R) := by
+  induction m with
+  | zero => simp [zPoch]
+  | succ m ih =>
+    rcases ih with ⟨q, hq⟩
+    have hstep : zPoch (c + 1) (m + 1) - ((m + 1).factorial : R) =
+        (zPoch (c + 1) m - (m.factorial : R)) * ((m : R) + 1) + zPoch (c + 1) m * c := by
+      rw [zPoch_succ, Nat.factorial_succ]
+      push_cast
+      ring
+    rw [hstep, hq]
+    refine ⟨q * ((m : R) + 1) + zPoch (c + 1) m, ?_⟩
+    ring
 
 private theorem two_mul_inv_zmod_pow {p r : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) :
     (2 : ZMod (p ^ r)) * (2 : ZMod (p ^ r))⁻¹ = 1 := by
@@ -237,7 +258,7 @@ private theorem p_dvd_zPoch_half_succ {p r : ℕ} (hp : Nat.Prime p) (hp2 : p �
   rw [hfac_eq] at hdvd
   exact dvd_trans (dvd_mul_left (p : R) ((2 : R)⁻¹)) hdvd
 
-/-! ## Section 2: Direct Proof of Supercongruence (11) Modulo `p^4` -/
+/-! ## Section 2: Full Proof of Supercongruence (11) Modulo `p^5` -/
 
 private def F11 {R : Type*} [CommRing R] (inv2 : R) (invFac : ℕ → R) (n k : ℕ) : R :=
   (10 * (n : R) ^ 2 + 12 * (n : R) * (k : R) + 4 * (k : R) ^ 2 + 6 * (n : R) + 4 * (k : R) + 1) *
@@ -436,14 +457,17 @@ private theorem wz11_eq {p r : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     have hpoly := poly11_wz_succ h2 (m : R) (k : R)
     linear_combination base * hpoly
 
-private theorem F11_half_sum_eq {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) :
-    let R := ZMod (p ^ 4)
+private theorem F11_half_sum_eq {p : ℕ} (hp : Nat.Prime p) (hp3 : 3 < p) :
+    let R := ZMod (p ^ 5)
     let inv2 : R := (2 : R)⁻¹
     let invFac : ℕ → R := fun m => (m.factorial : R)⁻¹
     ∑ n ∈ Finset.range ((p + 1) / 2), F11 inv2 invFac n ((p - 1) / 2) = (p : R) ^ 2 := by
   intro R inv2 invFac
+  have hp2 : p ≠ 2 := by omega
   have h2 : (2 : R) * inv2 = 1 := two_mul_inv_zmod_pow hp hp2
   have hp_odd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hp2
+  have hp5 : (p : R) ^ 5 = 0 := by
+    rw [← Nat.cast_pow, ZMod.natCast_self]
   have hpos : 0 < (p + 1) / 2 := by omega
   rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot hpos]
   have h0 : F11 inv2 invFac 0 ((p - 1) / 2) = (p : R) ^ 2 := by
@@ -460,9 +484,13 @@ private theorem F11_half_sum_eq {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) :
       push_cast at h
       exact h
     rw [h4, hp_eq]
-  have hrest : ∀ n ∈ Finset.Ico 1 ((p + 1) / 2), F11 inv2 invFac n ((p - 1) / 2) = 0 := by
+  have hrest_eq : ∀ n ∈ Finset.Ico 1 ((p + 1) / 2),
+      F11 inv2 invFac n ((p - 1) / 2) =
+        inv2 ^ 3 * (p : R) ^ 4 *
+          ((5 : R) * ((-1 : R) ^ n * (Nat.centralBinom n : R) * ((n : R) ^ 2)⁻¹)) := by
     intro n hn
     have hn1 : 1 ≤ n := (Finset.mem_Ico.mp hn).1
+    have hnp : n < p := by have := (Finset.mem_Ico.mp hn).2; omega
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
     have hbase : inv2 + (((p - 1) / 2 : ℕ) : R) = inv2 * (p : R) := by
       have hmul : (2 : R) * (inv2 + (((p - 1) / 2 : ℕ) : R)) = (p : R) := by
@@ -476,34 +504,136 @@ private theorem F11_half_sum_eq {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) :
           rw [mul_comm inv2 2, h2, one_mul]
         _ = inv2 * (2 * (inv2 + (((p - 1) / 2 : ℕ) : R))) := by ring
         _ = inv2 * (p : R) := by rw [hmul]
-    have hdvd : (p : R) ∣ zPoch (inv2 + (((p - 1) / 2 : ℕ) : R)) (m + 1) := by
+    have hPoch_shift : zPoch (inv2 + (((p - 1) / 2 : ℕ) : R)) (m + 1) =
+        (inv2 * (p : R)) * zPoch (inv2 * (p : R) + 1) m := by
       rw [hbase]
-      have hz := dvd_zPoch_of_mem (inv2 * (p : R)) (m + 1) 0 (Nat.succ_pos m)
-      simp only [Nat.cast_zero, add_zero] at hz
-      exact dvd_trans (dvd_mul_left (p : R) inv2) hz
-    rcases hdvd with ⟨q, hq⟩
-    have hp4 : (p : R) ^ 4 = 0 := by
-      rw [← Nat.cast_pow, ZMod.natCast_self]
+      have h := zPoch_add_one (inv2 * (p : R)) m
+      rw [zPoch_succ, ← h]
+    have hmod_p : ∃ q : R, zPoch (inv2 * (p : R) + 1) m = (m.factorial : R) + (p : R) * q := by
+      rcases p_dvd_zPoch_add_one_sub_fac (inv2 * (p : R)) m with ⟨t, ht⟩
+      refine ⟨inv2 * t, ?_⟩
+      linear_combination ht
+    rcases hmod_p with ⟨q, hq⟩
+    have hpow4 : (zPoch (inv2 + (((p - 1) / 2 : ℕ) : R)) (m + 1)) ^ 4 =
+        inv2 ^ 4 * (p : R) ^ 4 * (m.factorial : R) ^ 4 := by
+      rw [hPoch_shift, hq, mul_pow, mul_pow]
+      calc
+        inv2 ^ 4 * (p : R) ^ 4 * ((m.factorial : R) + (p : R) * q) ^ 4
+            = inv2 ^ 4 * (p : R) ^ 4 * (m.factorial : R) ^ 4 +
+                (p : R) ^ 5 * (inv2 ^ 4 * (4 * (m.factorial : R) ^ 3 * q +
+                  6 * (m.factorial : R) ^ 2 * q ^ 2 * (p : R) +
+                  4 * (m.factorial : R) * q ^ 3 * (p : R) ^ 2 +
+                  q ^ 4 * (p : R) ^ 3)) := by ring
+        _ = inv2 ^ 4 * (p : R) ^ 4 * (m.factorial : R) ^ 4 := by rw [hp5]; ring
+    have hkill_p : (10 * ((m + 1 : ℕ) : R) ^ 2 + 12 * ((m + 1 : ℕ) : R) * (((p - 1) / 2 : ℕ) : R) +
+          4 * (((p - 1) / 2 : ℕ) : R) ^ 2 + 6 * ((m + 1 : ℕ) : R) +
+          4 * (((p - 1) / 2 : ℕ) : R) + 1) * (p : R) ^ 4 =
+        10 * ((m + 1 : ℕ) : R) ^ 2 * (p : R) ^ 4 := by
+      have hp_lin : 2 * (((p - 1) / 2 : ℕ) : R) + 1 = (p : R) := by
+        have h := congrArg (Nat.cast : ℕ → R) (show 2 * ((p - 1) / 2) + 1 = p by omega)
+        push_cast at h
+        exact h
+      calc
+        (10 * ((m + 1 : ℕ) : R) ^ 2 + 12 * ((m + 1 : ℕ) : R) * (((p - 1) / 2 : ℕ) : R) +
+              4 * (((p - 1) / 2 : ℕ) : R) ^ 2 + 6 * ((m + 1 : ℕ) : R) +
+              4 * (((p - 1) / 2 : ℕ) : R) + 1) * (p : R) ^ 4
+            = 10 * ((m + 1 : ℕ) : R) ^ 2 * (p : R) ^ 4 +
+                (6 * ((m + 1 : ℕ) : R) * (2 * (((p - 1) / 2 : ℕ) : R) + 1) +
+                  (2 * (((p - 1) / 2 : ℕ) : R) + 1) ^ 2) * (p : R) ^ 4 := by ring
+        _ = 10 * ((m + 1 : ℕ) : R) ^ 2 * (p : R) ^ 4 +
+              (6 * ((m + 1 : ℕ) : R) + (p : R)) * (p : R) ^ 5 := by rw [hp_lin]; ring
+        _ = 10 * ((m + 1 : ℕ) : R) ^ 2 * (p : R) ^ 4 := by rw [hp5]; ring
+    have hm1_mul : ((m + 1 : ℕ) : R) * ((m + 1 : ℕ) : R)⁻¹ = 1 :=
+      nat_mul_inv_zmod_pow hp hnp hn1
+    have hfac_m1 := fac_mul_inv_zmod_pow (r := 5) hp hnp
+    have hcb := zPoch_inv2_mul_invFac (r := 5) hp hp2 hnp
+    have h2n := two_pow_mul_inv_zmod_pow (r := 5) (k := 2 * (m + 1)) hp hp2
+    have h4eq : (-4 : R) ^ (m + 1) = (-1 : R) ^ (m + 1) * (2 : R) ^ (2 * (m + 1)) := by
+      rw [show (-4 : R) = (-1 : R) * 4 by ring, mul_pow, show (4 : R) = (2 : R) ^ 2 by norm_num, ← pow_mul]
+    have hfac_cancel : (m.factorial : R) ^ 4 * (invFac (m + 1)) ^ 4 = (((m + 1 : ℕ) : R)⁻¹) ^ 4 := by
+      dsimp [invFac]
+      have hfac_rel : ((m + 1 : ℕ) : R) * (m.factorial : R) * ((m + 1).factorial : R)⁻¹ = 1 := by
+        have hcast : ((m + 1 : ℕ) : R) * (m.factorial : R) = ((m + 1).factorial : R) := by
+          rw [Nat.factorial_succ]; push_cast; ring
+        rw [hcast]
+        exact hfac_m1
+      calc
+        (m.factorial : R) ^ 4 * (((m + 1).factorial : R)⁻¹) ^ 4
+            = ((m.factorial : R) * ((m + 1).factorial : R)⁻¹) ^ 4 *
+                (((m + 1 : ℕ) : R) * ((m + 1 : ℕ) : R)⁻¹) ^ 4 := by
+              rw [hm1_mul, one_pow, mul_one]; ring
+        _ = (((m + 1 : ℕ) : R) * (m.factorial : R) * ((m + 1).factorial : R)⁻¹) ^ 4 *
+              (((m + 1 : ℕ) : R)⁻¹) ^ 4 := by ring
+        _ = (((m + 1 : ℕ) : R)⁻¹) ^ 4 := by rw [hfac_rel, one_pow, one_mul]
+    have hinv_sq : (((m + 1 : ℕ) : R)⁻¹) ^ 2 = (((m + 1 : ℕ) : R) ^ 2)⁻¹ := by
+      have hcop : Nat.Coprime ((m + 1) ^ 2) (p ^ 5) :=
+        ((hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hn1 hnp)).symm.pow_left 2).pow_right 5
+      have hu : IsUnit (((m + 1 : ℕ) : R) ^ 2) := by
+        simpa [Nat.cast_pow] using (ZMod.isUnit_iff_coprime ((m + 1) ^ 2) (p ^ 5)).mpr hcop
+      have hsq_inv := ZMod.inv_mul_of_unit (((m + 1 : ℕ) : R) ^ 2) hu
+      have hsq_inv' : (((m + 1 : ℕ) : R) ^ 2) * (((m + 1 : ℕ) : R)⁻¹) ^ 2 = 1 := by
+        calc
+          (((m + 1 : ℕ) : R) ^ 2) * (((m + 1 : ℕ) : R)⁻¹) ^ 2
+              = (((m + 1 : ℕ) : R) * ((m + 1 : ℕ) : R)⁻¹) ^ 2 := by ring
+          _ = 1 := by rw [hm1_mul, one_pow]
+      calc
+        (((m + 1 : ℕ) : R)⁻¹) ^ 2
+            = ((((m + 1 : ℕ) : R) ^ 2)⁻¹ * (((m + 1 : ℕ) : R) ^ 2)) * (((m + 1 : ℕ) : R)⁻¹) ^ 2 := by
+              rw [hsq_inv, one_mul]
+        _ = (((m + 1 : ℕ) : R) ^ 2)⁻¹ * ((((m + 1 : ℕ) : R) ^ 2) * (((m + 1 : ℕ) : R)⁻¹) ^ 2) := by ring
+        _ = (((m + 1 : ℕ) : R) ^ 2)⁻¹ := by rw [hsq_inv', mul_one]
+    have hten : (10 : R) * inv2 ^ 4 = 5 * inv2 ^ 3 := by
+      calc
+        (10 : R) * inv2 ^ 4 = 5 * inv2 ^ 3 * (2 * inv2) := by ring
+        _ = 5 * inv2 ^ 3 := by rw [h2, mul_one]
     unfold F11
-    rw [hq, mul_pow, show (p : R) ^ 4 * q ^ 4 = 0 * q ^ 4 by rw [hp4]]
-    ring
-  rw [h0, Finset.sum_eq_zero hrest, add_zero]
+    rw [hpow4]
+    calc
+      (10 * ((m + 1 : ℕ) : R) ^ 2 + 12 * ((m + 1 : ℕ) : R) * (((p - 1) / 2 : ℕ) : R) +
+            4 * (((p - 1) / 2 : ℕ) : R) ^ 2 + 6 * ((m + 1 : ℕ) : R) +
+            4 * (((p - 1) / 2 : ℕ) : R) + 1) * zPoch inv2 (m + 1) *
+          (inv2 ^ 4 * (p : R) ^ 4 * (m.factorial : R) ^ 4) * (invFac (m + 1)) ^ 5 * (-4 : R) ^ (m + 1)
+          = ((10 * ((m + 1 : ℕ) : R) ^ 2 + 12 * ((m + 1 : ℕ) : R) * (((p - 1) / 2 : ℕ) : R) +
+                4 * (((p - 1) / 2 : ℕ) : R) ^ 2 + 6 * ((m + 1 : ℕ) : R) +
+                4 * (((p - 1) / 2 : ℕ) : R) + 1) * (p : R) ^ 4) *
+              inv2 ^ 4 * ((m.factorial : R) ^ 4 * (invFac (m + 1)) ^ 4) *
+              (zPoch inv2 (m + 1) * invFac (m + 1)) * (-4 : R) ^ (m + 1) := by ring
+      _ = (10 * ((m + 1 : ℕ) : R) ^ 2 * (p : R) ^ 4) * inv2 ^ 4 * (((m + 1 : ℕ) : R)⁻¹) ^ 4 *
+            ((Nat.centralBinom (m + 1) : R) * ((2 : R) ^ (2 * (m + 1)))⁻¹) *
+            ((-1 : R) ^ (m + 1) * (2 : R) ^ (2 * (m + 1))) := by
+          rw [hkill_p, hfac_cancel, hcb, h4eq]
+      _ = ((10 : R) * inv2 ^ 4) * (p : R) ^ 4 * (-1 : R) ^ (m + 1) * (Nat.centralBinom (m + 1) : R) *
+            ((((m + 1 : ℕ) : R) * ((m + 1 : ℕ) : R)⁻¹) ^ 2) * ((((m + 1 : ℕ) : R)⁻¹) ^ 2) *
+            ((2 : R) ^ (2 * (m + 1)) * ((2 : R) ^ (2 * (m + 1)))⁻¹) := by ring
+      _ = inv2 ^ 3 * (p : R) ^ 4 *
+            ((5 : R) * ((-1 : R) ^ (m + 1) * (Nat.centralBinom (m + 1) : R) *
+              (((m + 1 : ℕ) : R) ^ 2)⁻¹)) := by
+          rw [hten, hm1_mul, one_pow, mul_one, h2n, mul_one, hinv_sq]; ring
+  rw [h0, Finset.sum_congr rfl hrest_eq, ← Finset.mul_sum, ← Finset.mul_sum]
+  rcases GuilleraSupercong.FiniteDilog.p_dvd_five_mul_sum_alt_centralBinom_div_sq
+      hp hp3 (by decide : (5 : ℕ) ≠ 0) with ⟨q, hq⟩
+  rw [hq]
+  calc
+    (p : R) ^ 2 + inv2 ^ 3 * (p : R) ^ 4 * ((p : R) * q)
+        = (p : R) ^ 2 + (p : R) ^ 5 * (inv2 ^ 3 * q) := by ring
+    _ = (p : R) ^ 2 := by rw [hp5]; ring
 
 /--
-**Guillera–Zudilin (2012, Eq. (11)) Supercongruence Modulo `p^4` (Unconditional)**:
-For every odd prime `p`,
-`∑ n ∈ Finset.range ((p + 1) / 2), (-1)^n * C(2n, n)^5 * (10n^2 + 6n + 1) / 2^(8n) ≡ p^2 [MOD p^4]`.
+**Guillera–Zudilin (2012, Eq. (11)) Supercongruence Modulo `p^5` (Unconditional)**:
+For every prime `p > 3`,
+`∑ n ∈ Finset.range ((p + 1) / 2), (-1)^n * C(2n, n)^5 * (10n^2 + 6n + 1) / 2^(8n) ≡ p^2 [MOD p^5]`.
 -/
-theorem guillera_zudilin_supercongruence_11_mod_p4 (p : ℕ) (hp : Nat.Prime p) (hp2 : p ≠ 2) :
+theorem guillera_zudilin_supercongruence_11 (p : ℕ) (hp : Nat.Prime p) (hp3 : 3 < p) :
     ∑ n ∈ Finset.range ((p + 1) / 2),
-      ((-1 : ZMod (p ^ 4)) ^ n * (Nat.centralBinom n : ZMod (p ^ 4)) ^ 5 *
-        (10 * (n : ZMod (p ^ 4)) ^ 2 + 6 * (n : ZMod (p ^ 4)) + 1) *
-        ((2 : ZMod (p ^ 4)) ^ (8 * n))⁻¹) = (p : ZMod (p ^ 4)) ^ 2 := by
-  set R := ZMod (p ^ 4)
+      ((-1 : ZMod (p ^ 5)) ^ n * (Nat.centralBinom n : ZMod (p ^ 5)) ^ 5 *
+        (10 * (n : ZMod (p ^ 5)) ^ 2 + 6 * (n : ZMod (p ^ 5)) + 1) *
+        ((2 : ZMod (p ^ 5)) ^ (8 * n))⁻¹) = (p : ZMod (p ^ 5)) ^ 2 := by
+  set R := ZMod (p ^ 5)
   set inv2 : R := (2 : R)⁻¹
   set invFac : ℕ → R := fun m => (m.factorial : R)⁻¹
+  have hp2 : p ≠ 2 := by omega
   have hp_odd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hp2
-  have h2 := two_mul_inv_zmod_pow (r := 4) hp hp2
+  have h2 := two_mul_inv_zmod_pow (r := 5) hp hp2
   have hF0_eq : ∀ n ∈ Finset.range ((p + 1) / 2),
       (-1 : R) ^ n * (Nat.centralBinom n : R) ^ 5 *
         (10 * (n : R) ^ 2 + 6 * (n : R) + 1) * ((2 : R) ^ (8 * n))⁻¹ =
@@ -512,8 +642,8 @@ theorem guillera_zudilin_supercongruence_11_mod_p4 (p : ℕ) (hp : Nat.Prime p) 
     have hnp : n < p := by
       have := Finset.mem_range.mp hn
       omega
-    have hcb := zPoch_inv2_mul_invFac (r := 4) hp hp2 hnp
-    have h2n := two_pow_mul_inv_zmod_pow (r := 4) (k := 2 * n) hp hp2
+    have hcb := zPoch_inv2_mul_invFac (r := 5) hp hp2 hnp
+    have h2n := two_pow_mul_inv_zmod_pow (r := 5) (k := 2 * n) hp hp2
     have h4pow : ((-4 : R) ^ n) = (-1 : R) ^ n * (2 : R) ^ (2 * n) := by
       rw [show (-4 : R) = (-1 : R) * 4 by ring, mul_pow, show (4 : R) = (2 : R) ^ 2 by norm_num,
         ← pow_mul]
@@ -526,7 +656,7 @@ theorem guillera_zudilin_supercongruence_11_mod_p4 (p : ℕ) (hp : Nat.Prime p) 
           _ = 1 ^ 4 := by rw [h2n]
           _ = 1 := one_pow 4
       have hmul : (2 : R) ^ (8 * n) * ((2 : R) ^ (8 * n))⁻¹ = 1 :=
-        two_pow_mul_inv_zmod_pow (r := 4) (k := 8 * n) hp hp2
+        two_pow_mul_inv_zmod_pow (r := 5) (k := 8 * n) hp hp2
       calc
         ((2 : R) ^ (8 * n))⁻¹ = ((2 : R) ^ (8 * n))⁻¹ * 1 := (mul_one _).symm
         _ = ((2 : R) ^ (8 * n))⁻¹ * ((2 : R) ^ (8 * n) * (((2 : R) ^ (2 * n))⁻¹) ^ 4) := by
@@ -578,13 +708,16 @@ theorem guillera_zudilin_supercongruence_11_mod_p4 (p : ℕ) (hp : Nat.Prime p) 
       simp [G11]
     have hG_vanish : G11 inv2 invFac ((p + 1) / 2) k = 0 := by
       have hm_eq : (p + 1) / 2 = (p - 1) / 2 + 1 := by omega
-      rcases p_dvd_zPoch_half_succ (r := 4) hp hp2 with ⟨q1, hq1⟩
-      rcases p_dvd_zPoch_half_add_k (r := 4) hp hp2 hk1 hk2 with ⟨q2, hq2⟩
-      rw [hm_eq, G11_succ, ← hm_eq, hq1, hq2]
-      have hp4 : (p : R) ^ 4 = 0 := by
+      rcases p_dvd_zPoch_half_succ (r := 5) hp hp2 with ⟨q1, hq1⟩
+      rcases p_dvd_zPoch_half_add_k (r := 5) hp hp2 hk1 hk2 with ⟨q2, hq2⟩
+      rw [hm_eq, G11_succ, ← hm_eq, hq1, hq2, mul_pow]
+      have hp5 : (p : R) ^ 5 = 0 := by
         rw [← Nat.cast_pow, ZMod.natCast_self]
-      rw [mul_pow, show (p : R) ^ 4 * q2 ^ 4 = 0 by rw [hp4, zero_mul]]
-      ring
+      have hfactor : ∀ a b c : R,
+          a * ((p : R) * q1) * ((p : R) ^ 4 * q2 ^ 4) * b * c =
+            (p : R) ^ 5 * (a * q1 * q2 ^ 4 * b * c) := by
+        intro a b c; ring
+      rw [hfactor, hp5, zero_mul]
     rw [hG_vanish, Finset.sum_sub_distrib, sub_eq_zero] at hsum_eq
     exact hsum_eq
   have htel_k : ∀ k : ℕ, k ≤ (p - 1) / 2 →
@@ -599,7 +732,7 @@ theorem guillera_zudilin_supercongruence_11_mod_p4 (p : ℕ) (hp : Nat.Prime p) 
       simp only [Nat.add_sub_cancel] at hst
       rw [ih (by omega), hst]
   rw [Finset.sum_congr rfl hF0_eq, htel_k ((p - 1) / 2) le_rfl]
-  exact F11_half_sum_eq hp hp2
+  exact F11_half_sum_eq hp hp3
 
 /-! ## Section 3: Staver's Identity & Supercongruence (10) Modulo `p^3` -/
 
@@ -1148,21 +1281,6 @@ private theorem wz10_eq {p r : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     rw [hF1, hF2, hG2, hG1]
     have hpoly := poly10_wz_succ h2 (m : R) (k : R)
     linear_combination base * hpoly
-
-private theorem p_dvd_zPoch_add_one_sub_fac {R : Type*} [CommRing R] (c : R) (m : ℕ) :
-    c ∣ zPoch (c + 1) m - (m.factorial : R) := by
-  induction m with
-  | zero => simp [zPoch]
-  | succ m ih =>
-    rcases ih with ⟨q, hq⟩
-    have hstep : zPoch (c + 1) (m + 1) - ((m + 1).factorial : R) =
-        (zPoch (c + 1) m - (m.factorial : R)) * ((m : R) + 1) + zPoch (c + 1) m * c := by
-      rw [zPoch_succ, Nat.factorial_succ]
-      push_cast
-      ring
-    rw [hstep, hq]
-    refine ⟨q * ((m : R) + 1) + zPoch (c + 1) m, ?_⟩
-    ring
 
 private theorem F10_half_sum_eq {p : ℕ} (hp : Nat.Prime p) (hp3 : 3 < p) :
     let R := ZMod (p ^ 3)

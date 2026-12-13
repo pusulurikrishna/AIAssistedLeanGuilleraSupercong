@@ -3,7 +3,7 @@
   "solution_module": "Solution",
   "theorem_names": [
     "GuilleraSupercong.guillera_zudilin_supercongruence_10",
-    "GuilleraSupercong.guillera_zudilin_supercongruence_11_mod_p4"
+    "GuilleraSupercong.guillera_zudilin_supercongruence_11"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

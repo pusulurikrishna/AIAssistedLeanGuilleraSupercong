@@ -27,7 +27,8 @@ if echo "$AUDIT_OUT" | grep -qE "sorryAx|error:"; then
 fi
 for thm in \
   "'GuilleraSupercong.GuilleraSupercongUnconditional.guillera_zudilin_supercongruence_10' depends on axioms" \
-  "'GuilleraSupercong.GuilleraSupercongUnconditional.guillera_zudilin_supercongruence_11_mod_p4' depends on axioms"
+  "'GuilleraSupercong.GuilleraSupercongUnconditional.guillera_zudilin_supercongruence_11' depends on axioms" \
+  "'GuilleraSupercong.FiniteDilog.five_mul_sum_alt_centralBinom_div_sq_eq_zero' depends on axioms"
 do
   if ! echo "$AUDIT_OUT" | grep -q "$thm"; then
     echo "FAIL: Theorem dependency could not be verified: $thm"

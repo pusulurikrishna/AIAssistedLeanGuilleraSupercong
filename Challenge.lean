@@ -22,12 +22,12 @@ theorem guillera_zudilin_supercongruence_10 (p : ℕ) (hp : Nat.Prime p) (hp2 : 
         ((2 : ZMod (p ^ 3)) ^ (4 * n))⁻¹) = (p : ZMod (p ^ 3)) := by
   sorry
 
-/-- Guillera–Zudilin (2012, Eq. (11)) supercongruence modulo `p^4` for all odd primes `p`. -/
-theorem guillera_zudilin_supercongruence_11_mod_p4 (p : ℕ) (hp : Nat.Prime p) (hp2 : p ≠ 2) :
+/-- Guillera–Zudilin (2012, Eq. (11)) supercongruence modulo `p^5` for all primes `p > 3`. -/
+theorem guillera_zudilin_supercongruence_11 (p : ℕ) (hp : Nat.Prime p) (hp3 : 3 < p) :
     ∑ n ∈ Finset.range ((p + 1) / 2),
-      ((-1 : ZMod (p ^ 4)) ^ n * (Nat.centralBinom n : ZMod (p ^ 4)) ^ 5 *
-        (10 * (n : ZMod (p ^ 4)) ^ 2 + 6 * (n : ZMod (p ^ 4)) + 1) *
-        ((2 : ZMod (p ^ 4)) ^ (8 * n))⁻¹) = (p : ZMod (p ^ 4)) ^ 2 := by
+      ((-1 : ZMod (p ^ 5)) ^ n * (Nat.centralBinom n : ZMod (p ^ 5)) ^ 5 *
+        (10 * (n : ZMod (p ^ 5)) ^ 2 + 6 * (n : ZMod (p ^ 5)) + 1) *
+        ((2 : ZMod (p ^ 5)) ^ (8 * n))⁻¹) = (p : ZMod (p ^ 5)) ^ 2 := by
   sorry
 
 end GuilleraSupercong
