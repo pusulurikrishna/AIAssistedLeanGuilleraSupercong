@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "AI-Assisted Lean 4 Formal Proofs of Two Guillera-Zudilin Supercongruences"
+message: "If you use this Lean 4 formalization of the Guillera-Zudilin supercongruences, please cite this repository."
+type: software
+authors:
+  - family-names: Pusuluri
+    given-names: Krishna
+    email: pusuluri.krishna@gmail.com
+repository-code: "https://github.com/pusulurikrishna/AIAssistedLeanGuilleraSupercong"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - formal verification
+  - AI-assisted theorem proving
+  - supercongruence
+  - Guillera-Zudilin
+  - Wilf-Zeilberger
+  - Staver identity
