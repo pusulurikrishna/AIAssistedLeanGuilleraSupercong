@@ -21,18 +21,18 @@
 \maketitle
 
 \begin{abstract}
-We present unconditional Lean~4 formalizations of two $p$-adic Ramanujan-type supercongruences proved by Jes\'us Guillera and Wadim Zudilin (2012, \texttt{arXiv:1004.4337}):
+We present unconditional Lean~4 formalizations of Jes\'us Guillera and Wadim Zudilin's (2012, \texttt{arXiv:1004.4337}) Eq.~(10) modulo $p^3$ and the modulo $p^4$ reduction of their Eq.~(11) (which \texttt{arXiv:1004.4337} states modulo $p^5$ for $p > 3$):
 \begin{gather*}
-\sum_{n=0}^{(p-1)/2} \frac{\binom{2n}{n}^3 (3n+1)}{2^{4n}} \equiv p \pmod{p^3} \qquad (p > 3\text{ prime}), \\
-\sum_{n=0}^{(p-1)/2} (-1)^n \frac{\binom{2n}{n}^5 (10n^2+6n+1)}{2^{8n}} \equiv p^2 \pmod{p^4} \qquad (p\text{ odd prime}).
+\sum_{n=0}^{(p-1)/2} \frac{\binom{2n}{n}^3 (3n+1)}{2^{4n}} \equiv p \pmod{p^3} \qquad (p > 2\text{ odd prime}), \\
+\sum_{n=0}^{(p-1)/2} (-1)^n \frac{\binom{2n}{n}^5 (10n^2+6n+1)}{2^{8n}} \equiv p^2 \pmod{p^4} \qquad (p > 2\text{ odd prime}).
 \end{gather*}
-Developed using \textbf{Google Antigravity Orchestrator with Gemini~4 Neon}, the formalization avoids $p$-adic Gamma functions by working directly with modular Pochhammer symbols in \texttt{ZMod (p \^{} r)}, establishing finite Wilf--Zeilberger (WZ) certificates together with a standalone proof of Staver's finite binomial identity. Both theorems compile with zero \texttt{sorry}, zero \texttt{admit}, and zero custom axioms, depending strictly on Lean's standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. In keeping with a black-box verification workflow, the human author---who is not a specialist in these advanced mathematical fields---audited only the compact Challenge statements, axiom audit, and automated build/comparator gates, while the internal Lean proofs and technical exposition below were drafted by AI from the verified artifact.
+Developed using \textbf{Google Antigravity Orchestrator with Gemini~4 Neon} (with \textbf{GitHub Copilot} used additionally for an independent pre-submission fidelity and metadata audit), the formalization avoids $p$-adic Gamma functions by working directly with modular Pochhammer symbols in \texttt{ZMod (p \^{} r)}, establishing finite Wilf--Zeilberger (WZ) certificates together with a standalone proof of Staver's finite binomial identity. Both theorems compile with zero \texttt{sorry}, zero \texttt{admit}, and zero custom axioms, depending strictly on Lean's standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. In keeping with a black-box verification workflow, the human author---who is not a specialist in these advanced mathematical fields---audited only the compact Challenge statements, axiom audit, and automated build/comparator gates, while the internal Lean proofs and technical exposition below were drafted by AI from the verified artifact.
 \end{abstract}
 
 \section{Formal Statements}
 Both supercongruences are stated in \texttt{Challenge.lean} and proved without external mathematical hypotheses in \texttt{GuilleraSupercong/GuilleraSupercongUnconditional.lean} (exported cleanly by \texttt{Solution.lean}):
 \begin{flushleft}\small\ttfamily
-theorem guillera\_zudilin\_supercongruence\_10 (p : $\mathbb{N}$) (hp : Nat.Prime p) (hp3 : 3 < p) :\\
+theorem guillera\_zudilin\_supercongruence\_10 (p : $\mathbb{N}$) (hp : Nat.Prime p) (hp2 : p $\ne$ 2) :\\
 \quad $\sum$ n $\in$ Finset.range ((p + 1) / 2),\\
 \qquad ((Nat.centralBinom n : ZMod (p \^{} 3)) \^{} 3 * (3 * (n : ZMod (p \^{} 3)) + 1) *\\
 \qquad\quad ((2 : ZMod (p \^{} 3)) \^{} (4 * n))\textsuperscript{-1}) = (p : ZMod (p \^{} 3))\\[4pt]
@@ -55,11 +55,11 @@ Rather than analytically continuing hypergeometric series via $p$-adic Gamma fun
 \sum_{n=1}^{N} \frac{\binom{2n}{n}}{n} = \frac{N+1}{3}\binom{2N+1}{N}\sum_{n=1}^{N}\frac{1}{n^2 \binom{N}{n}^2}
 \]
 for all $N \ge 1$ (\texttt{staver\_identity}). Clearing denominators and setting $N=(p-1)/2$ for $p>3$ (using $p \mid \binom{2N+1}{N} = \binom{p}{(p-1)/2}$ and $\gcd(3\prod n^2 \binom{N}{n}^2, p)=1$) yields $p \mid \sum_{n=1}^{(p-1)/2} \binom{2n}{n} n^{-1}$ in \texttt{ZMod (p \^{} r)} (\texttt{p\_dvd\_sum\_centralBinom\_div\_n}).
-\item \textbf{Eq.~(10) Finite WZ Certificate ($\bmod\, p^3$):} Analogous WZ terms $F_{10}(n,k), G_{10}(n,k)$ in \texttt{ZMod (p \^{} 3)} satisfy \texttt{wz10\_eq}, with $p^3 \mid G_{10}((p+1)/2,k)$ for $1 \le k \le (p-1)/2$. At $k=(p-1)/2$, the $n=0$ term equals $p$, while for $1 \le n \le (p-1)/2$ we prove $F_{10}(n,(p-1)/2) = 3(2^{-1})^2 p^2 \binom{2n}{n} n^{-1}$ in \texttt{ZMod (p \^{} 3)} (\texttt{F10\_half\_sum\_eq}). Multiplying Staver's divisibility $p \mid \sum \binom{2n}{n} n^{-1}$ by $p^2$ annihilates the $n \ge 1$ sum modulo $p^3$, establishing \texttt{guillera\_zudilin\_supercongruence\_10}.
+\item \textbf{Eq.~(10) Finite WZ Certificate ($\bmod\, p^3$):} Analogous WZ terms $F_{10}(n,k), G_{10}(n,k)$ in \texttt{ZMod (p \^{} 3)} satisfy \texttt{wz10\_eq}, with $p^3 \mid G_{10}((p+1)/2,k)$ for $1 \le k \le (p-1)/2$. At $k=(p-1)/2$, the $n=0$ term equals $p$, while for $1 \le n \le (p-1)/2$ we prove $F_{10}(n,(p-1)/2) = 3(2^{-1})^2 p^2 \binom{2n}{n} n^{-1}$ in \texttt{ZMod (p \^{} 3)} (\texttt{F10\_half\_sum\_eq}). Multiplying Staver's divisibility $p \mid \sum \binom{2n}{n} n^{-1}$ by $p^2$ annihilates the $n \ge 1$ sum modulo $p^3$ for $p > 3$, and direct arithmetic in \texttt{ZMod 27} closes $p = 3$, establishing \texttt{guillera\_zudilin\_supercongruence\_10} for all odd primes $p > 2$. Note that Eq.~(11) holds modulo $p^5$ for $p > 3$ in~\cite{guillerazudilin2012}, whereas \texttt{guillera\_zudilin\_supercongruence\_11\_mod\_p4} proves its modulo $p^4$ reduction for all odd primes $p > 2$.
 \end{enumerate}
 
 \section{Methods: AI-Assisted Verification and Artifacts}
-Developed via \textbf{Google Antigravity Orchestrator with Gemini~4 Neon} on Lean~4 (\texttt{v4.37.0-rc2}) and \texttt{Mathlib4} (pinned at \texttt{6ac5f8c0c080241a2bb1a2241cbb1d5a067e4cd7}), with Python/SymPy used solely as an untrusted check of the polynomial and binomial identities prior to Lean compilation. The human author followed a black-box verification workflow, auditing only the theorem statements in \texttt{Challenge.lean} and the automated gates.
+Developed via \textbf{Google Antigravity Orchestrator with Gemini~4 Neon} on Lean~4 (\texttt{v4.37.0-rc2}) and \texttt{Mathlib4} (pinned at \texttt{6ac5f8c0c080241a2bb1a2241cbb1d5a067e4cd7}), with Python/SymPy used solely as an untrusted check of the polynomial and binomial identities prior to Lean compilation, and \textbf{GitHub Copilot} additionally used for an independent pre-submission review of repository structure, statement fidelity, and Palomar metadata. The human author followed a black-box verification workflow, auditing only the theorem statements in \texttt{Challenge.lean} and the automated gates.
 
 \begin{table}[ht]
 \centering
@@ -68,7 +68,7 @@ Developed via \textbf{Google Antigravity Orchestrator with Gemini~4 Neon} on Lea
 \toprule
 \textbf{File} & \textbf{Lines} & \textbf{Decls} & \textbf{Role} \\
 \midrule
-\texttt{GuilleraSupercong/\allowbreak GuilleraSupercongUnconditional.lean} & 1,392 & 38 & Finite WZ proofs in \texttt{ZMod (p\^{}r)}, Staver's identity, both supercongruences \\
+\texttt{GuilleraSupercong/\allowbreak GuilleraSupercongUnconditional.lean} & 1,413 & 39 & Finite WZ proofs in \texttt{ZMod (p\^{}r)}, Staver's identity, both supercongruences \\
 \texttt{Challenge.lean} / \texttt{Solution.lean} & 33 / 30 & 2 & Palomar Comparator statement/solution surface \\
 \texttt{GuilleraSupercong/\allowbreak AxiomAudit.lean} & 13 & 2 & \texttt{\#print axioms} checks (standard axioms only) \\
 \bottomrule

@@ -5,11 +5,11 @@ project:
   name: "AIAssistedLeanGuilleraSupercong"
   description: >-
     Unconditional Lean 4 formalizations of Jesus Guillera and Wadim
-    Zudilin's (2012) Ramanujan-type p-adic supercongruences Eq. (10)
-    modulo p^3 (for primes p > 3) and Eq. (11) modulo p^4 (for all odd
-    primes p), proved via finite Wilf-Zeilberger telescoping in ZMod (p^r)
-    and Staver's identity without p-adic Gamma functions or hypergeometric
-    transformations.
+    Zudilin's (2012) Ramanujan-type p-adic supercongruence Eq. (10)
+    modulo p^3 (all odd primes p > 2) and the modulo p^4 reduction of
+    their Eq. (11) (all odd primes p > 2), proved via finite
+    Wilf-Zeilberger telescoping in ZMod (p^r) and Staver's identity
+    without p-adic Gamma functions or hypergeometric transformations.
   authors:
     - "Krishna Pusuluri <pusuluri.krishna@gmail.com>"
   license: "Apache-2.0"
@@ -28,17 +28,18 @@ sources:
     id: "arXiv:1004.4337"
     type: "article"
     location: "https://arxiv.org/abs/1004.4337"
-    relationship: "formalizes"
-    note: "Source of supercongruences (10) and (11); formalized unconditionally in Lean 4 via finite WZ telescoping in ZMod (p^r) and Staver's identity."
+    relationship: "adapts"
+    note: "Source of supercongruences (10) and (11); adapts the finite WZ-pair approach into ZMod (p^r) with an explicit proof of Staver's identity, avoiding p-adic Gamma machinery. Eq. (10) matches mod p^3 for all odd primes; Eq. (11) proves the mod p^4 reduction (the paper states Eq. (11) mod p^5 for p > 3)."
     license: "unknown"
     author_endorsement: "not-contacted"
 
 status:
   scope: >-
-    Formalizes Guillera-Zudilin (2012) supercongruences (10) modulo p^3
-    (for primes p > 3) and (11) modulo p^4 (for all odd primes p) with no
-    external mathematical hypotheses. Does not claim to formalize the
-    remaining supercongruences in Guillera and Zudilin's paper.
+    Formalizes Guillera-Zudilin (2012) supercongruence (10) modulo p^3
+    for all odd primes p > 2 and the modulo p^4 reduction of
+    supercongruence (11) for all odd primes p > 2, with no external
+    mathematical hypotheses. Does not formalize the full modulo p^5 lift
+    of Eq. (11) or the remaining supercongruences in arXiv:1004.4337.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -64,10 +65,15 @@ automation:
         wall_time: "less than one hour (overnight automated session)"
         hardware: "API-hosted model; local Lean builds on Linux workstation"
       prompting_notes: "Human specified the target supercongruences and Palomar/black-box verification gates; AI drafted the Lean 4 proof architecture, tactics, and paper exposition."
-  notes: "All theorem proofs are verified exclusively by the Lean 4 kernel. Python/SymPy were used only as untrusted sanity checks prior to Lean kernel compilation."
+  notes: "All theorem proofs are verified exclusively by the Lean 4 kernel. Python/SymPy were used only as untrusted sanity checks prior to Lean kernel compilation. GitHub Copilot was also used for an independent pre-submission review of repository structure, statement fidelity, and Palomar metadata."
 
 fidelity:
-  divergences: "none known"
+  divergences: >-
+    Eq. (10) matches arXiv:1004.4337 verbatim (modulo p^3 for all odd
+    primes p > 2). Eq. (11) in arXiv:1004.4337 is stated modulo p^5 for
+    primes p > 3; this formalization proves the weaker modulo p^4
+    reduction (guillera_zudilin_supercongruence_11_mod_p4) for all odd
+    primes p > 2.
 
 review:
   status: "self-assessed"
@@ -76,20 +82,22 @@ review:
     The human author is not a specialist in p-adic supercongruences, WZ pairs,
     or finite binomial sum identities and followed a black-box verification
     workflow: inspecting only the Challenge statements, AxiomAudit.lean, and
-    automated build/comparator gates.
+    automated build/comparator gates. GitHub Copilot additionally performed
+    an independent pre-submission review of repository eligibility,
+    statement fidelity, and Palomar metadata.
 
 alignment:
   namespace: "GuilleraSupercong"
   statements:
-    - source: "Guillera-Zudilin (2012) Eq. (10) supercongruence modulo p^3"
+    - source: "Guillera-Zudilin (2012) Eq. (10) supercongruence modulo p^3 (all odd primes p > 2)"
       lean: "GuilleraSupercong.guillera_zudilin_supercongruence_10"
       module: "Challenge"
       status: "proved"
       note: "The Solution declaration has the same name and type as the Challenge declaration."
-    - source: "Guillera-Zudilin (2012) Eq. (11) supercongruence modulo p^4"
+    - source: "Guillera-Zudilin (2012) Eq. (11) supercongruence (proved modulo p^4; paper states modulo p^5)"
       lean: "GuilleraSupercong.guillera_zudilin_supercongruence_11_mod_p4"
       module: "Challenge"
       status: "proved"
-      note: "The Solution declaration has the same name and type as the Challenge declaration."
+      note: "Proves the modulo p^4 reduction of Eq. (11) for all odd primes; the Solution declaration has the same name and type as the Challenge declaration."
 
 acknowledgements: "Lean, Mathlib4, Jesus Guillera, Wadim Zudilin, and the Palomar Registry maintainers."

@@ -1282,12 +1282,7 @@ private theorem F10_half_sum_eq {p : ℕ} (hp : Nat.Prime p) (hp3 : 3 < p) :
         = (p : R) + (p : R) ^ 3 * (3 * inv2 ^ 2 * q) := by ring
     _ = (p : R) := by rw [hp3_zero, zero_mul, add_zero]
 
-/--
-**Guillera–Zudilin (2012, Eq. (10)) Supercongruence Modulo `p^3` (Unconditional)**:
-For every prime `p > 3`,
-`∑ n ∈ Finset.range ((p + 1) / 2), C(2n, n)^3 * (3n + 1) / 2^(4n) ≡ p [MOD p^3]`.
--/
-theorem guillera_zudilin_supercongruence_10 (p : ℕ) (hp : Nat.Prime p) (hp3 : 3 < p) :
+private theorem guillera_zudilin_supercongruence_10_gt3 (p : ℕ) (hp : Nat.Prime p) (hp3 : 3 < p) :
     ∑ n ∈ Finset.range ((p + 1) / 2),
       ((Nat.centralBinom n : ZMod (p ^ 3)) ^ 3 * (3 * (n : ZMod (p ^ 3)) + 1) *
         ((2 : ZMod (p ^ 3)) ^ (4 * n))⁻¹) = (p : ZMod (p ^ 3)) := by
@@ -1388,5 +1383,31 @@ theorem guillera_zudilin_supercongruence_10 (p : ℕ) (hp : Nat.Prime p) (hp3 : 
       rw [ih (by omega), hst]
   rw [Finset.sum_congr rfl hF0_eq, htel_k ((p - 1) / 2) le_rfl]
   exact F10_half_sum_eq hp hp3
+
+/--
+**Guillera–Zudilin (2012, Eq. (10)) Supercongruence Modulo `p^3` (Unconditional)**:
+For every odd prime `p` (`p ≠ 2`),
+`∑ n ∈ Finset.range ((p + 1) / 2), C(2n, n)^3 * (3n + 1) / 2^(4n) ≡ p [MOD p^3]`.
+-/
+theorem guillera_zudilin_supercongruence_10 (p : ℕ) (hp : Nat.Prime p) (hp2 : p ≠ 2) :
+    ∑ n ∈ Finset.range ((p + 1) / 2),
+      ((Nat.centralBinom n : ZMod (p ^ 3)) ^ 3 * (3 * (n : ZMod (p ^ 3)) + 1) *
+        ((2 : ZMod (p ^ 3)) ^ (4 * n))⁻¹) = (p : ZMod (p ^ 3)) := by
+  by_cases hp3 : 3 < p
+  · exact guillera_zudilin_supercongruence_10_gt3 p hp hp3
+  · have hp_eq3 : p = 3 := by
+      have hge2 := hp.two_le
+      omega
+    subst hp_eq3
+    have hinv16 : (16 : ZMod (3 ^ 3)) * (16 : ZMod (3 ^ 3))⁻¹ = 1 := by
+      have h := two_pow_mul_inv_zmod_pow (p := 3) (r := 3) (k := 4) hp hp2
+      rwa [show (2 : ZMod (3 ^ 3)) ^ 4 = 16 by norm_num] at h
+    rw [show (3 + 1) / 2 = 2 by norm_num, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_zero, zero_add]
+    norm_num [Nat.centralBinom]
+    have hsum : (1 : ZMod (3 ^ 3)) + 2 * ((16 : ZMod (3 ^ 3)) * (16 : ZMod (3 ^ 3))⁻¹) = 3 := by
+      rw [hinv16, mul_one]
+      norm_num
+    linear_combination hsum
 
 end GuilleraSupercong.GuilleraSupercongUnconditional

@@ -15,8 +15,8 @@ machine-checked proofs from the same repository snapshot.
 
 namespace GuilleraSupercong
 
-/-- Guillera–Zudilin (2012, Eq. (10)) supercongruence modulo `p^3` for all odd primes `p > 3`. -/
-theorem guillera_zudilin_supercongruence_10 (p : ℕ) (hp : Nat.Prime p) (hp3 : 3 < p) :
+/-- Guillera–Zudilin (2012, Eq. (10)) supercongruence modulo `p^3` for all odd primes `p`. -/
+theorem guillera_zudilin_supercongruence_10 (p : ℕ) (hp : Nat.Prime p) (hp2 : p ≠ 2) :
     ∑ n ∈ Finset.range ((p + 1) / 2),
       ((Nat.centralBinom n : ZMod (p ^ 3)) ^ 3 * (3 * (n : ZMod (p ^ 3)) + 1) *
         ((2 : ZMod (p ^ 3)) ^ (4 * n))⁻¹) = (p : ZMod (p ^ 3)) := by
